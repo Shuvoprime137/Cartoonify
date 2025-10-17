@@ -1,0 +1,16 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Build artifacts
+dist/
+build/
+*.exe
+*.pkg
+
+# Misc
+*.mp4
+*.jpg
+*.png
+.cache/
