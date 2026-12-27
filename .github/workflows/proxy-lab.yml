@@ -1,0 +1,45 @@
+name: Bangladesh proxy lab
+
+on:
+  push:
+    branches:
+      - proxy-lab
+    paths:
+      - ".github/workflows/proxy-lab.yml"
+      - "proxy_lab/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bangladesh-proxy-lab
+  cancel-in-progress: false
+
+jobs:
+  screen-public-proxies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out isolated proxy-lab branch
+        uses: actions/checkout@v4
+        with:
+          ref: proxy-lab
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP and SOCKS test dependency
+        run: python -m pip install --disable-pip-version-check "requests[socks]==2.32.3"
+      - name: Discover and benchmark public Bangladesh proxies
+        run: python proxy_lab/scan.py
+      - name: Upload ranking and detailed logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bangladesh-proxy-lab-results
+          path: |
+            proxy_lab/results.csv
+            proxy_lab/results.json
+          if-no-files-found: warn
+          retention-days: 30
